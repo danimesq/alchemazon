@@ -246,5 +246,5 @@ function AmazonBackendMode() {
 }
 
 export default function ProductCard() {
-  return IS_GITHUB_PAGES ? <StaticMarketplaceMode /> : <AmazonBackendMode />
+  return IS_GITHUB_PAGES || !API_BASE_URL ? <StaticMarketplaceMode /> : <AmazonBackendMode />
 }
