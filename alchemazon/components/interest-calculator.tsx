@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 interface InterestCalculatorProps { targetAmount: number; currency: "BRL" | "USD" }
@@ -47,8 +46,6 @@ export function InterestCalculator({ targetAmount, currency }: InterestCalculato
     ? Number.isFinite(depositNeeded) && depositNeeded > 0
     : timeNeeded <= 1095 && Number.isFinite(timeNeeded)
 
-  const handleDeposit = () => console.log(`Estimativa: ${isTimeMode ? depositNeeded : deposit} ${currency}`)
-
   return (
     <Card className="relative overflow-hidden rounded-2xl border-0 shadow-lg ring-1 ring-black/5 bg-white/80 backdrop-blur-sm h-full flex flex-col">
       <CardHeader>
@@ -87,7 +84,7 @@ export function InterestCalculator({ targetAmount, currency }: InterestCalculato
         )}
         {isAchievable && (
           <div className="space-y-2">
-            <Button className="w-full bg-gradient-to-r from-primary-gradient-from to-primary-gradient-to text-white hover:opacity-90 transition-opacity" onClick={handleDeposit}>Valor calculado: {formatCurrency(isTimeMode ? depositNeeded : deposit)}</Button>
+            <div className="rounded-lg bg-primary/5 p-3 text-center font-medium">Valor inicial estimado: {formatCurrency(isTimeMode ? depositNeeded : deposit)}</div>
             <p className="text-sm text-muted-foreground text-center px-2">É apenas uma estimativa. Nenhuma transação é realizada.</p>
           </div>
         )}
