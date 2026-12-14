@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import Image from "next/image"
 import { Search, ExternalLink, ShoppingBag, Info, Loader2 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
@@ -52,6 +52,22 @@ function StaticMarketplaceMode() {
   const [selectedMarketplace, setSelectedMarketplace] = useState("amazon")
   const [price, setPrice] = useState("")
   const [currency, setCurrency] = useState<"BRL" | "USD">("BRL")
+  const [initialDeposit, setInitialDeposit] = useState<number | undefined>(undefined)
+
+  // Read product and financing values supplied by links from other apps.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const productParam = params.get("product")
+    const amountParam = params.get("amount")
+    const depositParam = params.get("deposit")
+    if (productParam) setQuery(productParam)
+    if (amountParam && Number.isFinite(Number(amountParam)) && Number(amountParam) > 0) {
+      setPrice(Number(amountParam).toFixed(2))
+    }
+    if (depositParam && Number.isFinite(Number(depositParam)) && Number(depositParam) > 0) {
+      setInitialDeposit(Number(depositParam))
+    }
+  }, [])
 
   const searchLinks = useMemo(
     () => marketplaces.map((marketplace) => ({
@@ -166,7 +182,7 @@ function StaticMarketplaceMode() {
         </CardContent>
       </Card>
 
-      {hasValidPrice && <InterestCalculator targetAmount={numericPrice} currency={currency} />}
+      {hasValidPrice && <InterestCalculator targetAmount={numericPrice} currency={currency} initialDeposit={initialDeposit} />}
     </div>
   )
 }
@@ -176,7 +192,25 @@ function AmazonBackendMode() {
   const [loading, setLoading] = useState(false)
   const [product, setProduct] = useState<Product | null>(null)
   const [imageError, setImageError] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [linkedAmount, setLinkedAmount] = useState<number | undefined>(undefined)
+  const [initialDeposit, setInitialDeposit] = useState<number | undefined>(undefined)
   const { toast } = useToast()
+
+  // Backend deployments also accept direct product/amount links.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const productParam = params.get("product")
+    const amountParam = params.get("amount")
+    const depositParam = params.get("deposit")
+    if (productParam) setSearchQuery(productParam)
+    if (amountParam && Number.isFinite(Number(amountParam)) && Number(amountParam) > 0) {
+      setLinkedAmount(Number(amountParam))
+    }
+    if (depositParam && Number.isFinite(Number(depositParam)) && Number(depositParam) > 0) {
+      setInitialDeposit(Number(depositParam))
+    }
+  }, [])
 
   async function handleFetch() {
     if (!url.trim()) {
@@ -221,7 +255,7 @@ function AmazonBackendMode() {
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Carregar"}
             </Button>
           </div>
-          {!API_BASE_URL && <p className="mt-3 text-xs text-muted-foreground">Configure NEXT_PUBLIC_API_BASE_URL para conectar ao backend e habilitar a busca de produtos.</p>}
+          {searchQuery && <a className="mt-3 inline-flex items-center text-sm font-medium text-primary hover:underline" href={`https://www.amazon.com.br/s?k=${encodeURIComponent(searchQuery)}`} target="_blank" rel="noopener noreferrer">Pesquisar “{searchQuery}” na Amazon <ExternalLink className="ml-1 h-4 w-4" /></a>}\n          {!API_BASE_URL && <p className="mt-3 text-xs text-muted-foreground">Configure NEXT_PUBLIC_API_BASE_URL para conectar ao backend e habilitar a busca de produtos.</p>}
           <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
             <p className="font-medium">ℹ️💡 Comprar na Amazon pode ajudar a construir sua prova zkEmail!</p>
             <p className="mt-1 text-muted-foreground">
@@ -235,7 +269,7 @@ function AmazonBackendMode() {
         </div>
       </div>
 
-      {product && (
+      {linkedAmount && !product && <InterestCalculator targetAmount={linkedAmount} currency="BRL" initialDeposit={initialDeposit} />}\n\n      {product && (
         <div className="grid lg:grid-cols-2 gap-6 h-full">
           <Card className="relative overflow-hidden rounded-2xl border-0 shadow-lg ring-1 ring-black/5 h-full flex flex-col">
             <CardContent className="p-6 flex-1 flex flex-col">
@@ -259,7 +293,7 @@ function AmazonBackendMode() {
               </div>
             </CardContent>
           </Card>
-          {Number.isFinite(numericPrice) && numericPrice > 0 && <InterestCalculator targetAmount={numericPrice} currency="BRL" />}
+          {Number.isFinite(numericPrice) && numericPrice > 0 && <InterestCalculator targetAmount={numericPrice} currency="BRL" initialDeposit={initialDeposit} />}
         </div>
       )}
     </div>
