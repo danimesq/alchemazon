@@ -8,11 +8,11 @@ import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
-interface InterestCalculatorProps { targetAmount: number; currency: "BRL" | "USD" }
+interface InterestCalculatorProps { targetAmount: number; currency: "BRL" | "USD"; initialDeposit?: number }
 
-export function InterestCalculator({ targetAmount, currency }: InterestCalculatorProps) {
+export function InterestCalculator({ targetAmount, currency, initialDeposit }: InterestCalculatorProps) {
   const [interestRate, setInterestRate] = useState<number>(5)
-  const [deposit, setDeposit] = useState<number>(100)
+  const [deposit, setDeposit] = useState<number>(initialDeposit ?? 100)
   const [days, setDays] = useState<number>(7)
   const [isTimeMode, setIsTimeMode] = useState<boolean>(false)
 
