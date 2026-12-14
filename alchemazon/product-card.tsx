@@ -62,7 +62,7 @@ function StaticMarketplaceMode() {
   )
 
   // Accept Brazilian decimal commas and US decimal points.
-  const normalizedPrice = price.trim().replace(/\./g, "").replace(",", ".")
+  const normalizedPrice = price.trim().includes(",") ? price.trim().replace(/\./g, "").replace(",", ".") : price.trim()
   const numericPrice = Number(normalizedPrice)
   const hasValidPrice = Number.isFinite(numericPrice) && numericPrice > 0
 
