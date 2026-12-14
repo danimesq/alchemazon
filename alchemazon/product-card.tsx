@@ -1,113 +1,168 @@
 "use client"
 
-import { useState } from "react"
-import Image from "next/image"
+import { useMemo, useState } from "react"
+import { Search, ExternalLink, ShoppingBag, Info } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
-import { ExternalLink, Loader2 } from "lucide-react"
-import { useToast } from "@/components/ui/use-toast"
+import { Label } from "@/components/ui/label"
 import { InterestCalculator } from "./components/interest-calculator"
 
-interface Product {
-  name: string
-  price: string
-  image: string
-}
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ?? ""
+const marketplaces = [
+  {
+    id: "amazon",
+    name: "Amazon",
+    description: "Pesquisar na Amazon Brasil",
+    buildUrl: (query: string) => `https://www.amazon.com.br/s?k=${encodeURIComponent(query)}`,
+  },
+  {
+    id: "mercadolivre",
+    name: "Mercado Livre",
+    description: "Pesquisar no Mercado Livre",
+    buildUrl: (query: string) => `https://lista.mercadolivre.com.br/${encodeURIComponent(query.trim()).replace(/%20/g, "-")}`,
+  },
+  {
+    id: "shopee",
+    name: "Shopee",
+    description: "Pesquisar na Shopee",
+    buildUrl: (query: string) => `https://shopee.com.br/search?keyword=${encodeURIComponent(query)}`,
+  },
+  {
+    id: "temu",
+    name: "Temu",
+    description: "Pesquisar na Temu",
+    buildUrl: (query: string) => `https://www.temu.com/br/search_result.html?search_key=${encodeURIComponent(query)}`,
+  },
+]
 
 export default function ProductCard() {
-  const [url, setUrl] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [product, setProduct] = useState<Product | null>(null)
-  const { toast } = useToast()
-  const [imageError, setImageError] = useState(false)
+  const [query, setQuery] = useState("")
+  const [selectedMarketplace, setSelectedMarketplace] = useState("amazon")
+  const [price, setPrice] = useState("")
 
-  async function handleFetch() {
-    if (!url) {
-      toast({ variant: "destructive", title: "Error", description: "Please enter an Amazon product URL" })
-      return
-    }
+  const searchLinks = useMemo(
+    () => marketplaces.map((marketplace) => ({
+      ...marketplace,
+      url: query.trim() ? marketplace.buildUrl(query.trim()) : "",
+    })),
+    [query],
+  )
 
-    if (!API_BASE_URL) {
-      toast({
-        variant: "destructive",
-        title: "Backend not configured",
-        description: "Set NEXT_PUBLIC_API_BASE_URL to the deployed Alchemazon backend URL.",
-      })
-      return
-    }
+  const numericPrice = Number(price.replace(",", "."))
+  const hasValidPrice = Number.isFinite(numericPrice) && numericPrice > 0
 
-    setLoading(true)
-    setImageError(false)
-    try {
-      const response = await fetch(`${API_BASE_URL}/api/product?url=${encodeURIComponent(url)}`)
-      const data = await response.json()
-      if (!response.ok || data.error) throw new Error(data.error || `Request failed (${response.status})`)
-      if (!data.name || !data.price || !data.image) throw new Error("Incomplete product data received")
-      setProduct(data as Product)
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: error instanceof Error ? error.message : "Failed to fetch product data",
-      })
-      setProduct(null)
-    } finally {
-      setLoading(false)
-    }
+  function openSearch(url: string) {
+    if (!url) return
+    window.open(url, "_blank", "noopener,noreferrer")
   }
 
-  const getNumericPrice = (priceStr: string): number => Number(priceStr.replace(/[^0-9.]/g, ""))
+  const selected = searchLinks.find((marketplace) => marketplace.id === selectedMarketplace) ?? searchLinks[0]
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-4 space-y-6 lg:space-y-0">
-      <div className="relative mb-6">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary-gradient-from to-primary-gradient-to blur-xl opacity-10 rounded-2xl" />
-        <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg ring-1 ring-black/5">
-          <div className="flex gap-2">
-            <Input type="url" placeholder="Paste Amazon product URL here" value={url} onChange={(e) => setUrl(e.target.value)} className="flex-1 bg-white/50 backdrop-blur-sm transition-all focus-visible:bg-white" />
-            <Button variant="outline" onClick={handleFetch} disabled={loading} className="bg-white/50 backdrop-blur-sm hover:bg-white transition-all">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Load"}
+    <div className="w-full max-w-6xl mx-auto p-4 space-y-6">
+      <Card className="overflow-hidden rounded-2xl border-0 shadow-lg ring-1 ring-black/5 bg-white/90">
+        <CardContent className="p-5 sm:p-7 space-y-6">
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold tracking-tight">Compare onde comprar</h1>
+            <p className="text-sm text-muted-foreground">
+              Pesquise o mesmo produto em vários marketplaces, sem depender de um servidor intermediário.
+            </p>
+          </div>
+
+          <form
+            className="flex flex-col sm:flex-row gap-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              openSearch(selected.url)
+            }}
+          >
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Ex.: Galaxy A16 128 GB"
+                aria-label="Produto para pesquisar"
+                className="pl-9 h-11"
+              />
+            </div>
+            <Button type="submit" disabled={!query.trim()} className="h-11">
+              <Search className="h-4 w-4 mr-2" />
+              Pesquisar
+            </Button>
+          </form>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2" role="tablist" aria-label="Marketplaces">
+            {searchLinks.map((marketplace) => {
+              const active = selectedMarketplace === marketplace.id
+              return (
+                <button
+                  key={marketplace.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSelectedMarketplace(marketplace.id)}
+                  className={`rounded-xl border p-3 text-left transition-colors ${active
+                    ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                    : "border-border bg-background hover:bg-muted/60"}`}
+                >
+                  <span className="block font-semibold text-sm">{marketplace.name}</span>
+                  <span className="block text-xs text-muted-foreground mt-1">
+                    {active ? "Selecionado" : "Abrir pesquisa"}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="rounded-xl bg-muted/50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="space-y-1">
+              <p className="font-medium">{selected.name}</p>
+              <p className="text-sm text-muted-foreground">
+                {query.trim() ? `Pesquisar “${query.trim()}” neste marketplace.` : selected.description}
+              </p>
+            </div>
+            <Button onClick={() => openSearch(selected.url)} disabled={!query.trim()} className="shrink-0">
+              Abrir resultados
+              <ExternalLink className="h-4 w-4 ml-2" />
             </Button>
           </div>
-        </div>
-      </div>
 
-      {product && (
-        <div className="grid lg:grid-cols-2 gap-6 h-full">
-          <div className="relative h-full">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary-gradient-from to-primary-gradient-to blur-xl opacity-10 rounded-2xl" />
-            <Card className="relative overflow-hidden rounded-2xl border-0 shadow-lg ring-1 ring-black/5 h-full flex flex-col">
-              <CardContent className="p-6 flex-1 flex flex-col">
-                <div className="flex-1 flex items-center justify-center">
-                  <div className="relative w-[300px] aspect-square">
-                    <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-white/50" />
-                    <Image src={imageError ? "/placeholder.svg" : product.image} alt={product.name} fill priority className="object-contain transition-transform" sizes="(max-width: 768px) 100vw, 300px" onError={() => setImageError(true)} unoptimized />
-                  </div>
-                </div>
-                <div className="relative mt-6 space-y-3">
-                  <h2 className="font-semibold line-clamp-2 text-lg">{product.name}</h2>
-                  <div className="flex items-center justify-between">
-                    <span className="text-2xl font-bold bg-gradient-to-r from-primary-gradient-from to-primary-gradient-to bg-clip-text text-transparent">{product.price}</span>
-                    <Button variant="outline" size="icon" className="rounded-xl hover:scale-105 transition-transform" asChild>
-                      <a href={url} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="h-4 w-4" />
-                        <span className="sr-only">View on Amazon</span>
-                      </a>
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          <div className="flex items-start gap-2 text-xs text-muted-foreground">
+            <Info className="h-4 w-4 mt-0.5 shrink-0" />
+            <p>
+              Os resultados e preços são fornecidos por cada loja. Esta versão não coleta nem compara preços automaticamente.
+            </p>
           </div>
-          <div className="relative h-full">
-            <div className="absolute inset-0 bg-gradient-to-r from-primary-gradient-from to-primary-gradient-to blur-xl opacity-10 rounded-2xl" />
-            <div className="relative h-full"><InterestCalculator targetAmount={getNumericPrice(product.price)} /></div>
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-2xl border-0 shadow-lg ring-1 ring-black/5 bg-white/90">
+        <CardContent className="p-5 sm:p-7 space-y-3">
+          <div className="flex items-center gap-2">
+            <ShoppingBag className="h-5 w-5" />
+            <h2 className="font-semibold text-lg">Calcular rendimento para uma compra</h2>
           </div>
-        </div>
-      )}
+          <p className="text-sm text-muted-foreground">
+            Informe manualmente o preço que encontrou para estimar o rendimento necessário.
+          </p>
+          <div className="max-w-sm space-y-2">
+            <Label htmlFor="product-price">Preço do produto (USD)</Label>
+            <Input
+              id="product-price"
+              inputMode="decimal"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Ex.: 49.90"
+              value={price}
+              onChange={(event) => setPrice(event.target.value)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {hasValidPrice && <InterestCalculator targetAmount={numericPrice} />}
     </div>
   )
 }
