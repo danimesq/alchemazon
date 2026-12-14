@@ -129,6 +129,17 @@ function StaticMarketplaceMode() {
             <Info className="h-4 w-4 mt-0.5 shrink-0" />
             <p>Os resultados e preços são fornecidos por cada loja. Esta versão não coleta nem compara preços automaticamente.</p>
           </div>
+
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+            <p className="font-medium">ℹ️💡 Compras na Amazon também podem render uma prova zkEmail!</p>
+            <p className="mt-1 text-muted-foreground">
+              Confirmações de envio da Amazon e recibos de corridas da Uber podem ser verificados pelo selo ZK Email do Human Passport, sem revelar o conteúdo dos e-mails. Guarde essas mensagens na sua caixa de entrada ou arquivo.
+            </p>
+            <a href="https://app.passport.xyz/" target="_blank" rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center font-medium text-primary hover:underline">
+              Conhecer o Human Passport <ExternalLink className="ml-1 h-3 w-3" />
+            </a>
+          </div>
         </CardContent>
       </Card>
 
@@ -211,6 +222,16 @@ function AmazonBackendMode() {
             </Button>
           </div>
           {!API_BASE_URL && <p className="mt-3 text-xs text-muted-foreground">Configure NEXT_PUBLIC_API_BASE_URL para conectar ao backend e habilitar a busca de produtos.</p>}
+          <div className="mt-4 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
+            <p className="font-medium">ℹ️💡 Comprar na Amazon pode ajudar a construir sua prova zkEmail!</p>
+            <p className="mt-1 text-muted-foreground">
+              Confirmações de envio da Amazon e recibos de corridas da Uber podem contar para o selo ZK Email do Human Passport. A verificação usa provas de conhecimento zero para comprovar a atividade sem expor o conteúdo dos e-mails.
+            </p>
+            <a href="https://app.passport.xyz/" target="_blank" rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center font-medium text-primary hover:underline">
+              Abrir Human Passport <ExternalLink className="ml-1 h-3 w-3" />
+            </a>
+          </div>
         </div>
       </div>
 
