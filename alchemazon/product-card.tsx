@@ -39,6 +39,7 @@ export default function ProductCard() {
   const [query, setQuery] = useState("")
   const [selectedMarketplace, setSelectedMarketplace] = useState("amazon")
   const [price, setPrice] = useState("")
+  const [currency, setCurrency] = useState<"BRL" | "USD">("BRL")
 
   const searchLinks = useMemo(
     () => marketplaces.map((marketplace) => ({
@@ -147,14 +148,24 @@ export default function ProductCard() {
             Informe manualmente o preço que encontrou para estimar o rendimento necessário.
           </p>
           <div className="max-w-sm space-y-2">
-            <Label htmlFor="product-price">Preço do produto (USD)</Label>
+            <Label htmlFor="product-currency">Moeda do preço</Label>
+            <select
+              id="product-currency"
+              value={currency}
+              onChange={(event) => setCurrency(event.target.value as "BRL" | "USD")}
+              className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="BRL">BRL · Real brasileiro (R$)</option>
+              <option value="USD">USD · Dólar americano (US$)</option>
+            </select>
+            <Label htmlFor="product-price">Preço do produto ({currency})</Label>
             <Input
               id="product-price"
               inputMode="decimal"
               type="number"
               min="0"
               step="0.01"
-              placeholder="Ex.: 49.90"
+              placeholder={currency === "BRL" ? "Ex.: 199,90" : "Ex.: 49.90"}
               value={price}
               onChange={(event) => setPrice(event.target.value)}
             />
@@ -162,7 +173,7 @@ export default function ProductCard() {
         </CardContent>
       </Card>
 
-      {hasValidPrice && <InterestCalculator targetAmount={numericPrice} />}
+      {hasValidPrice && <InterestCalculator targetAmount={numericPrice} currency={currency} />}
     </div>
   )
 }
