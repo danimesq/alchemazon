@@ -162,9 +162,8 @@ export default function ProductCard() {
             <Input
               id="product-price"
               inputMode="decimal"
-              type="number"
-              min="0"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               placeholder={currency === "BRL" ? "Ex.: 199,90" : "Ex.: 49.90"}
               value={price}
               onChange={(event) => setPrice(event.target.value)}
